@@ -15,6 +15,14 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   instead — see `src/lib/db.ts`). CLI commands load `.env.local` through
   `prisma7.config.ts`, using `DATABASE_URL_UNPOOLED` (direct) for migrations;
   the app client uses `DATABASE_URL` (pooled).
+- Auth.js v5 (`next-auth@beta`), Credentials provider only, JWT sessions.
+  `src/lib/auth.config.ts` is edge-safe (no providers, no Prisma/bcrypt) and
+  is what `src/proxy.ts` (Next 16's replacement for `middleware.ts`) uses for
+  route gating. `src/lib/auth.ts` extends it with the Credentials provider
+  for the API route and server components. No Prisma adapter — Credentials
+  auth reads/writes `User` directly, an adapter isn't needed.
+- `cacheComponents` is off in `next.config.ts`: this app is behind auth, so
+  nearly every page reads the session and is inherently dynamic.
 
 ## Stack — planned, not yet added
 
@@ -24,7 +32,6 @@ Don't assume these exist until they appear in `package.json`:
 - TanStack Query (server state) and TanStack Table (data table)
 - Recharts (charts)
 - Zod (runtime validation at boundaries)
-- Auth.js (auth, sessions, roles)
 - Playwright (e2e tests)
 
 ## TypeScript rules

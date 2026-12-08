@@ -46,3 +46,13 @@ Don't assume these exist until they appear in `package.json`:
   needs state, effects, or browser APIs.
 - Route handlers follow App Router conventions (`src/app/**/route.ts`).
 - Tests live next to the code as `*.test.tsx` and run via `npm run test`.
+
+## Git workflow
+
+- Commit small and often: one logical change per commit (one schema change,
+  one new route, one component), not whole-day batches.
+- Each day in the build plan is a sequence of commit-sized steps, not a
+  single commit — commit as soon as a slice works and is verified, don't
+  wait until the whole day's work is done.
+- See `.claude/skills/code-review` and `.claude/skills/commits` for how
+  review and commit-message conventions apply in this repo.

@@ -43,8 +43,8 @@ next-env.d.ts
 
 /src/generated/prisma
 
-# local agent-tooling skill docs (Neon/Prisma CLI installs these)
+# local agent-tooling skill docs auto-installed by Neon/Prisma CLI
+# (.claude/skills is intentionally NOT ignored -- it holds this repo's own skills)
 /.agents
-/.claude/skills
 /.windsurf
 /skills-lock.json

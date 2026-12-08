@@ -10,6 +10,11 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
 - Tailwind CSS v4
 - ESLint (`eslint-config-next`)
 - Vitest + @testing-library/react + jsdom for unit/component tests
+- Prisma 7 + Neon Postgres, via the `pg` driver and `@prisma/adapter-pg`
+  (Prisma 7 dropped schema-level `env()`; the client takes a driver adapter
+  instead — see `src/lib/db.ts`). CLI commands load `.env.local` through
+  `prisma7.config.ts`, using `DATABASE_URL_UNPOOLED` (direct) for migrations;
+  the app client uses `DATABASE_URL` (pooled).
 
 ## Stack — planned, not yet added
 
@@ -20,7 +25,6 @@ Don't assume these exist until they appear in `package.json`:
 - Recharts (charts)
 - Zod (runtime validation at boundaries)
 - Auth.js (auth, sessions, roles)
-- Prisma or Drizzle (database access)
 - Playwright (e2e tests)
 
 ## TypeScript rules

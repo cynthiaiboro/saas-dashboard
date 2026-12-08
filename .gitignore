@@ -39,3 +39,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+.neon
+
+/src/generated/prisma
+
+# local agent-tooling skill docs (Neon/Prisma CLI installs these)
+/.agents
+/.claude/skills
+/.windsurf
+/skills-lock.json

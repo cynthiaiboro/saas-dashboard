@@ -1,0 +1,63 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  admin
+  viewer
+}
+
+enum TransactionStatus {
+  succeeded
+  pending
+  failed
+  refunded
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         Role     @default(viewer)
+  createdAt    DateTime @default(now())
+}
+
+model Customer {
+  id           String        @id @default(cuid())
+  name         String
+  email        String
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+}
+
+model Transaction {
+  id         String             @id @default(cuid())
+  customer   Customer           @relation(fields: [customerId], references: [id])
+  customerId String
+  amount     Int
+  currency   String             @default("usd")
+  status     TransactionStatus
+  createdAt  DateTime           @default(now())
+  refunds    Refund[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model Refund {
+  id            String      @id @default(cuid())
+  transaction   Transaction @relation(fields: [transactionId], references: [id])
+  transactionId String
+  amount        Int
+  reason        String
+  createdAt     DateTime    @default(now())
+}

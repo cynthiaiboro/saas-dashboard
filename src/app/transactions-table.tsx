@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   createColumnHelper,
   flexRender,
@@ -66,9 +66,10 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
     router.replace(params.toString() ? `${pathname}?${params}` : pathname, { scroll: false });
   }
 
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading, isFetching, isError } = useQuery({
     queryKey: ["transactions", query],
     queryFn: () => fetchTransactions(query),
+    placeholderData: keepPreviousData,
   });
 
   const refundMutation = useMutation({
@@ -185,7 +186,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
 
       {isError && <p className="text-sm text-red-600">Failed to load transactions.</p>}
 
-      <table className="w-full text-sm">
+      <table className={`w-full text-sm ${isFetching && !isLoading ? "opacity-60" : ""}`}>
         <thead>
           {table.getHeaderGroups().map((headerGroup) => (
             <tr key={headerGroup.id} className="border-b border-black/[.08] text-left dark:border-white/[.145]">

@@ -13,6 +13,10 @@ vi.mock("./transactions-table", () => ({
   ),
 }));
 
+vi.mock("./kpis-section", () => ({
+  KpisSection: () => <div data-testid="kpis-section" />,
+}));
+
 import Home from "./page";
 
 describe("Home", () => {

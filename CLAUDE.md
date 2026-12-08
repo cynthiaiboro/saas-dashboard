@@ -43,13 +43,24 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
 - Admin-only refund via `src/app/refund-transaction-action.ts`, gated by the
   same `ensureAdmin()` used for `resetDemoData`. Only `succeeded`
   transactions are refundable (enforced in both the UI and the action).
+- Recharts for the KPI charts (`src/app/kpis-section.tsx`). Aggregation is
+  pure/tested (`computeKpis` in `src/lib/kpis.ts`) separate from the Prisma
+  fetch. Chart colors follow the dataviz skill's reference palette exactly
+  (documented hex values, not invented): status breakdown uses the fixed
+  status tokens (succeeded=good, pending=warning, refunded=serious,
+  failed=critical) since status literally is a good/bad state, not a
+  nominal series; volume-over-time is a single series in categorical slot 1
+  (blue). Both `kpis-section.tsx`'s and `transactions-table.tsx`'s queries
+  use `placeholderData: keepPreviousData` so filter changes don't blank the
+  UI mid-refetch. Known gap: the volume-over-time chart has no table-view
+  twin (dataviz anti-pattern list flags this) — accepted for now since the
+  raw transactions table below supplies the underlying data.
 
 ## Stack — planned, not yet added
 
 Don't assume these exist until they appear in `package.json`:
 
 - shadcn/ui (component primitives)
-- Recharts (charts)
 - Playwright (e2e tests)
 
 ## TypeScript rules

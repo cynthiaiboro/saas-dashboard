@@ -14,12 +14,15 @@
     "@neon/env": "^2.1.20",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@tanstack/react-query": "^5.108.7",
+    "@tanstack/react-table": "^8.21.3",
     "bcryptjs": "^3.0.3",
     "next": "16.5.1",
     "next-auth": "^5.0.0-beta.32",
     "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",

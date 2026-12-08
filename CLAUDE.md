@@ -23,6 +23,12 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   auth reads/writes `User` directly, an adapter isn't needed.
 - `cacheComponents` is off in `next.config.ts`: this app is behind auth, so
   nearly every page reads the session and is inherently dynamic.
+- `@faker-js/faker` for demo data. `src/lib/demo-data.ts` splits pure data
+  shaping (`buildCustomersData`, `buildTransactionsData`, `buildRefundsData`,
+  `pickTransactionStatus` — unit tested, no DB) from the I/O wrappers
+  (`seedTransactionData`, `clearTransactionData`) used by both
+  `prisma/seed.ts` and the admin-only `resetDemoData` server action
+  (`src/app/settings/actions.ts`). Resetting never touches `User` rows.
 
 ## Stack — planned, not yet added
 

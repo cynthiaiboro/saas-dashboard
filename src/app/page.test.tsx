@@ -7,13 +7,19 @@ vi.mock("@/lib/auth", () => ({
   }),
 }));
 
+vi.mock("./transactions-table", () => ({
+  TransactionsTable: ({ isAdmin }: { isAdmin: boolean }) => (
+    <div data-testid="transactions-table">isAdmin: {String(isAdmin)}</div>
+  ),
+}));
+
 import Home from "./page";
 
 describe("Home", () => {
-  it("shows the logged-in user's email and role", async () => {
+  it("renders the transactions table with the admin flag from the session", async () => {
     const ui = await Home();
     render(ui);
-    expect(screen.getByText(/admin@demo\.com/)).toBeInTheDocument();
-    expect(screen.getByText(/admin/)).toBeInTheDocument();
+    expect(screen.getByText("Transactions")).toBeInTheDocument();
+    expect(screen.getByTestId("transactions-table")).toHaveTextContent("isAdmin: true");
   });
 });

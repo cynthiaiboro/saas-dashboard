@@ -29,15 +29,27 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   (`seedTransactionData`, `clearTransactionData`) used by both
   `prisma/seed.ts` and the admin-only `resetDemoData` server action
   (`src/app/settings/actions.ts`). Resetting never touches `User` rows.
+- TanStack Query + **TanStack Table v8** (pinned — v9 is a from-scratch
+  rewrite with a different API; don't bump without checking the changelog).
+  `src/app/transactions-table.tsx` drives the transactions table; all
+  filter/sort/page/search state lives in the URL via
+  `src/lib/transactions-query.ts` (Zod schema + pure parse/serialize
+  functions, unit tested). The `where` clause builder
+  (`src/lib/transactions-repo.ts`) is also pure/tested, separate from the
+  actual Prisma call.
+- Zod, introduced early (at the `/api/transactions` query-param boundary)
+  rather than waiting for Day 12 — multi-field query parsing is exactly the
+  external-input case the TypeScript rules call out below.
+- Admin-only refund via `src/app/refund-transaction-action.ts`, gated by the
+  same `ensureAdmin()` used for `resetDemoData`. Only `succeeded`
+  transactions are refundable (enforced in both the UI and the action).
 
 ## Stack — planned, not yet added
 
 Don't assume these exist until they appear in `package.json`:
 
 - shadcn/ui (component primitives)
-- TanStack Query (server state) and TanStack Table (data table)
 - Recharts (charts)
-- Zod (runtime validation at boundaries)
 - Playwright (e2e tests)
 
 ## TypeScript rules

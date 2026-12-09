@@ -44,11 +44,23 @@ function formatPercent(ratio: number): string {
   return ratio.toLocaleString(undefined, { style: "percent", maximumFractionDigits: 1 });
 }
 
-function StatTile({ label, value }: { label: string; value: string }): React.JSX.Element {
+function StatTile({
+  label,
+  value,
+  isLoading,
+}: {
+  label: string;
+  value: string;
+  isLoading: boolean;
+}): React.JSX.Element {
   return (
     <div className="rounded border border-black/[.08] p-4 dark:border-white/[.145]">
       <p className="text-sm text-[color:var(--chart-text-secondary)]">{label}</p>
-      <p className="mt-1 text-2xl font-semibold">{value}</p>
+      {isLoading ? (
+        <div className="mt-2 h-7 w-24 animate-pulse rounded bg-black/[.08] dark:bg-white/[.1]" />
+      ) : (
+        <p className="mt-1 text-2xl font-semibold">{value}</p>
+      )}
     </div>
   );
 }
@@ -57,7 +69,7 @@ export function KpisSection(): React.JSX.Element {
   const searchParams = useSearchParams();
   const { from, to } = parseTransactionsQuery(searchParams);
 
-  const { data } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["kpis", from, to],
     queryFn: () => fetchKpis(from, to),
     placeholderData: keepPreviousData,
@@ -66,14 +78,31 @@ export function KpisSection(): React.JSX.Element {
   return (
     <div className="mb-8 flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatTile label="Volume (succeeded)" value={data ? formatCurrency(data.volume) : "—"} />
-        <StatTile label="Success rate" value={data ? formatPercent(data.successRate) : "—"} />
-        <StatTile label="Refund rate" value={data ? formatPercent(data.refundRate) : "—"} />
+        <StatTile
+          label="Volume (succeeded)"
+          value={data ? formatCurrency(data.volume) : "—"}
+          isLoading={isLoading}
+        />
+        <StatTile
+          label="Success rate"
+          value={data ? formatPercent(data.successRate) : "—"}
+          isLoading={isLoading}
+        />
+        <StatTile
+          label="Refund rate"
+          value={data ? formatPercent(data.refundRate) : "—"}
+          isLoading={isLoading}
+        />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <div className="rounded border border-black/[.08] p-4 dark:border-white/[.145]">
           <h2 className="mb-2 text-sm font-medium">Volume over time</h2>
+          {!isLoading && data?.totalCount === 0 ? (
+            <p className="flex h-[220px] items-center justify-center text-sm text-zinc-500">
+              No transactions in this range.
+            </p>
+          ) : (
           <ResponsiveContainer width="100%" height={220}>
             <AreaChart data={data?.volumeOverTime ?? []}>
               <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -104,10 +133,16 @@ export function KpisSection(): React.JSX.Element {
               />
             </AreaChart>
           </ResponsiveContainer>
+          )}
         </div>
 
         <div className="rounded border border-black/[.08] p-4 dark:border-white/[.145]">
           <h2 className="mb-2 text-sm font-medium">Status breakdown</h2>
+          {!isLoading && data?.totalCount === 0 ? (
+            <p className="flex h-[220px] items-center justify-center text-sm text-zinc-500">
+              No transactions in this range.
+            </p>
+          ) : (
           <ResponsiveContainer width="100%" height={220}>
             <BarChart data={data?.statusBreakdown ?? []} margin={{ top: 20 }}>
               <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
@@ -131,6 +166,7 @@ export function KpisSection(): React.JSX.Element {
               </Bar>
             </BarChart>
           </ResponsiveContainer>
+          )}
         </div>
       </div>
     </div>

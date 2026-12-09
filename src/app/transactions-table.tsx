@@ -112,6 +112,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
               return (
                 <button
                   type="button"
+                  aria-label={`Refund transaction for ${row.customerName}`}
                   disabled={refundMutation.isPending}
                   onClick={() => refundMutation.mutate(row.id)}
                   className="rounded border border-black/[.08] px-3 py-1 text-xs hover:bg-black/[.04] disabled:opacity-50 dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
@@ -141,12 +142,14 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
       <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"
+          aria-label="Search by customer name or email"
           placeholder="Search customer..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
           className="rounded border border-black/[.08] px-3 py-1.5 text-sm dark:border-white/[.145] dark:bg-black"
         />
         <select
+          aria-label="Filter by status"
           value={query.status ?? ""}
           onChange={(e) =>
             updateQuery({ status: (e.target.value || undefined) as TransactionsQuery["status"] })
@@ -222,11 +225,15 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
         </thead>
         <tbody>
           {isLoading ? (
-            <tr>
-              <td colSpan={columns.length} className="py-6 text-center text-zinc-500">
-                Loading...
-              </td>
-            </tr>
+            Array.from({ length: 8 }, (_, i) => (
+              <tr key={i} className="border-b border-black/[.04] dark:border-white/[.08]">
+                {columns.map((_, colIndex) => (
+                  <td key={colIndex} className="py-2 pr-4">
+                    <div className="h-4 w-full max-w-32 animate-pulse rounded bg-black/[.08] dark:bg-white/[.1]" />
+                  </td>
+                ))}
+              </tr>
+            ))
           ) : table.getRowModel().rows.length === 0 ? (
             <tr>
               <td colSpan={columns.length} className="py-6 text-center text-zinc-500">

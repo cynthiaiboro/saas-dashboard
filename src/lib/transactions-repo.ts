@@ -1,4 +1,5 @@
 import type { PrismaClient, Prisma } from "@/generated/prisma/client";
+import type { TransactionStatus } from "@/generated/prisma/enums";
 import type { TransactionsQuery } from "@/lib/transactions-query";
 
 export function buildTransactionsWhere(query: TransactionsQuery): Prisma.TransactionWhereInput {
@@ -32,7 +33,7 @@ export interface TransactionRow {
   createdAt: Date;
   amount: number;
   currency: string;
-  status: string;
+  status: TransactionStatus;
   customerName: string;
   customerEmail: string;
 }

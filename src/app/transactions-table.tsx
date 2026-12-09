@@ -16,6 +16,7 @@ import {
   type TransactionsQuery,
 } from "@/lib/transactions-query";
 import type { TransactionRow, TransactionsPage } from "@/lib/transactions-repo";
+import { STATUS_COLORS } from "@/lib/status-colors";
 import { refundTransaction } from "./refund-transaction-action";
 
 const columnHelper = createColumnHelper<TransactionRow>();
@@ -99,7 +100,19 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
     }),
     columnHelper.accessor("status", {
       header: "Status",
-      cell: (info) => <span className="capitalize">{info.getValue()}</span>,
+      cell: (info) => {
+        const status = info.getValue();
+        return (
+          <span className="inline-flex items-center gap-1.5 capitalize">
+            <span
+              className="h-2 w-2 rounded-full"
+              style={{ background: STATUS_COLORS[status] }}
+              aria-hidden="true"
+            />
+            {status}
+          </span>
+        );
+      },
     }),
     ...(isAdmin
       ? [

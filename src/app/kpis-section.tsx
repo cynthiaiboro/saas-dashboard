@@ -16,14 +16,8 @@ import {
   YAxis,
 } from "recharts";
 import { parseTransactionsQuery, toSearchParams } from "@/lib/transactions-query";
-import type { KpisResult, StatusCount } from "@/lib/kpis";
-
-const STATUS_COLORS: Record<StatusCount["status"], string> = {
-  succeeded: "var(--status-good)",
-  pending: "var(--status-warning)",
-  refunded: "var(--status-serious)",
-  failed: "var(--status-critical)",
-};
+import { STATUS_COLORS } from "@/lib/status-colors";
+import type { KpisResult } from "@/lib/kpis";
 
 async function fetchKpis(from?: Date, to?: Date): Promise<KpisResult> {
   const params = toSearchParams({ from, to });

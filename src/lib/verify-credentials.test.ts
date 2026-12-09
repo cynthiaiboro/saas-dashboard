@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { findUniqueMock, compareMock } = vi.hoisted(() => ({
   findUniqueMock: vi.fn(),
@@ -14,6 +14,7 @@ vi.mock("bcryptjs", () => ({
 }));
 
 import { verifyCredentials } from "./verify-credentials";
+import { __clearAllRateLimits } from "./rate-limit";
 
 const demoUser = {
   id: "1",
@@ -22,6 +23,10 @@ const demoUser = {
   role: "admin" as const,
   passwordHash: "hashed",
 };
+
+beforeEach(() => {
+  __clearAllRateLimits();
+});
 
 describe("verifyCredentials", () => {
   it("rejects non-string credentials", async () => {
@@ -50,5 +55,19 @@ describe("verifyCredentials", () => {
       name: "Demo Admin",
       role: "admin",
     });
+  });
+
+  it("blocks further attempts after 5 failures for the same email", async () => {
+    findUniqueMock.mockResolvedValue(demoUser);
+    compareMock.mockResolvedValue(false);
+
+    for (let i = 0; i < 5; i++) {
+      await verifyCredentials("admin@demo.com", "wrong");
+    }
+    // The 6th attempt should be rejected by the rate limiter before even
+    // checking the password -- findUnique should not be called again.
+    findUniqueMock.mockClear();
+    expect(await verifyCredentials("admin@demo.com", "wrong")).toBeNull();
+    expect(findUniqueMock).not.toHaveBeenCalled();
   });
 });

@@ -66,6 +66,19 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   the header reads the JWT session's cached name/email, so a profile
   update won't show there until next login -- the DB and `/settings/users`
   are always current, only the header lags.
+- Login rate limiting (`src/lib/rate-limit.ts`), wired into
+  `verifyCredentials`: 5 attempts per email per 5 minutes, in-memory and
+  keyed by email. It's module-level state, so it resets on process
+  restart / serverless cold start — fine for this demo, but a real
+  multi-instance deployment would need a shared store (e.g. Upstash
+  Redis) instead. A blocked attempt and a wrong password return the same
+  generic error, so the rate limit itself never leaks externally.
+- `src/app/error.tsx` (error boundary with retry) and `src/app/loading.tsx`
+  (route-transition spinner) at the root, per Next.js App Router
+  convention. Skeleton loading states (pulsing placeholders, not bare
+  "Loading..." text) on the transactions table and KPI cards; explicit
+  "no data" empty states on both chart cards when a date range has zero
+  transactions.
 
 ## Stack — planned, not yet added
 

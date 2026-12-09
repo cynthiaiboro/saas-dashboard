@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import { db } from "@/lib/db";
+import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
 import type { Role } from "@/generated/prisma/enums";
 
 export interface AuthorizedUser {
@@ -9,6 +10,8 @@ export interface AuthorizedUser {
   role: Role;
 }
 
+const LOGIN_RATE_LIMIT = { max: 5, windowMs: 5 * 60 * 1000 };
+
 export async function verifyCredentials(
   email: unknown,
   password: unknown
@@ -17,11 +20,16 @@ export async function verifyCredentials(
     return null;
   }
 
+  const { allowed } = checkRateLimit(email, LOGIN_RATE_LIMIT);
+  if (!allowed) return null;
+
   const user = await db.user.findUnique({ where: { email } });
   if (!user) return null;
 
   const passwordValid = await bcrypt.compare(password, user.passwordHash);
   if (!passwordValid) return null;
+
+  resetRateLimit(email);
 
   return {
     id: user.id,

@@ -110,12 +110,15 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
 - Also note: Vercel env vars are bound into a deployment at build time,
   not read live from the dashboard config -- changing a var requires a
   new deployment (`vercel --prod`) to take effect.
-
-## Stack — planned, not yet added
-
-Don't assume these exist until they appear in `package.json`:
-
-- shadcn/ui (component primitives)
+- `package.json` has `"postinstall": "prisma generate"`. `src/generated/prisma`
+  is gitignored (generated code), and manual `vercel --prod` CLI deploys upload
+  the local directory as-is so they worked even without this -- but Vercel's
+  GitHub-integration auto-deploy does a fresh `git clone` + `npm install` with
+  no generated client on disk, so every push failed to build
+  (`Module not found: Can't resolve '@/generated/prisma/client'`) until this
+  was added. The project's own `postinstall` always runs even though npm's
+  script-approval gate blocks *dependencies'* install scripts (the
+  `npm warn install-scripts` noise in every install log is unrelated to this).
 
 ## TypeScript rules
 

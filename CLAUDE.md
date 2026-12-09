@@ -80,12 +80,21 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   "no data" empty states on both chart cards when a date range has zero
   transactions.
 
+- Playwright, config at `playwright.config.ts`. `e2e/*.spec.ts` covers
+  login/logout, role gating (viewer blocked from `/settings/users`),
+  table filter/sort/pagination, and refund permissions (admin-only,
+  succeeded-only). Runs against the real Neon dev branch via
+  `webServer: npm run dev` -- no separate test DB. `workers: 1` /
+  `fullyParallel: false` because tests share that one database. The
+  refund test mutates real rows, so re-seed (`npx prisma db seed`)
+  after running `npm run test:e2e`. Vitest's config excludes `e2e/**` so
+  the two runners don't collide.
+
 ## Stack — planned, not yet added
 
 Don't assume these exist until they appear in `package.json`:
 
 - shadcn/ui (component primitives)
-- Playwright (e2e tests)
 
 ## TypeScript rules
 

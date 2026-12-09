@@ -90,6 +90,20 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   after running `npm run test:e2e`. Vitest's config excludes `e2e/**` so
   the two runners don't collide.
 
+- UI polish pass (no new dependency, decided against shadcn/ui): every
+  dashboard page wraps its content in `src/app/page-container.tsx`
+  (`mx-auto max-w-6xl`) so pages don't hug the left edge on wide screens --
+  the login page deliberately does *not* use it (its own full-bleed
+  centered layout). Status is shown as a colored dot + text everywhere
+  (table rows, charts), using the shared `src/lib/status-colors.ts` map
+  instead of two copies of the same `Record<TransactionStatus, string>`.
+  Nav links get a visible hover background (`hover:bg-black/[.04]`), not
+  just a text-color shift. The `saas-dashboard` brand text in the header
+  is a `<Link href="/">` now (previously a plain `<span>` -- it didn't
+  navigate anywhere).
+- Session `maxAge` is 2 hours (`src/lib/auth.config.ts`), not Auth.js's
+  30-day default -- a demo session shouldn't still be valid a week later.
+
 ## Deployment
 
 - Deployed on Vercel (`deey-concepts/saas-dashboard`, linked to this

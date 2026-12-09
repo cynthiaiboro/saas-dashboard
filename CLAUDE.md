@@ -90,6 +90,27 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
   after running `npm run test:e2e`. Vitest's config excludes `e2e/**` so
   the two runners don't collide.
 
+## Deployment
+
+- Deployed on Vercel (`deey-concepts/saas-dashboard`, linked to this
+  GitHub repo), using the same Neon `production` branch as local dev --
+  there's no separate staging database.
+- `DATABASE_URL`, `DATABASE_URL_UNPOOLED`, `AUTH_SECRET`, `AUTH_TRUST_HOST`
+  are set on Vercel for both Production and Preview.
+- **Gotcha hit during deploy**: `.env.local`'s `DATABASE_URL*` lines are
+  wrapped in literal double quotes (Neon's own tooling writes them that
+  way); `AUTH_SECRET` isn't. Piping `grep | cut` straight into
+  `vercel env add` carried those quote characters into the stored
+  secret, which broke Prisma's connection parsing in production
+  ("Can't reach database server at base") while local dev worked fine
+  (dotenv strips the quotes when loading the file, Vercel doesn't).
+  Fixed by stripping the quotes with `sed` before piping. If `DATABASE_URL*`
+  ever need to be re-set on Vercel, check for and strip surrounding
+  quotes first.
+- Also note: Vercel env vars are bound into a deployment at build time,
+  not read live from the dashboard config -- changing a var requires a
+  new deployment (`vercel --prod`) to take effect.
+
 ## Stack — planned, not yet added
 
 Don't assume these exist until they appear in `package.json`:

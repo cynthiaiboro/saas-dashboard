@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { PageContainer } from "../../page-container";
+import { cardClassName, pageHeadingClassName } from "../../ui-classes";
 
 export default async function AdminUsersPage(): Promise<React.JSX.Element> {
   const users = await db.user.findMany({
@@ -9,27 +10,27 @@ export default async function AdminUsersPage(): Promise<React.JSX.Element> {
 
   return (
     <PageContainer>
-      <h1 className="text-xl font-semibold">Users</h1>
-      <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+      <h1 className={pageHeadingClassName}>Users</h1>
+      <p className="mt-2 text-sm text-[color:var(--muted-foreground)]">
         View-only for now. The proxy already blocks viewers from this route.
       </p>
-      <div className="mt-6 max-w-2xl rounded border border-black/[.08] p-6 dark:border-white/[.145]">
+      <div className={`mt-8 max-w-2xl ${cardClassName}`}>
         <table className="w-full text-left text-sm">
           <thead>
-            <tr className="border-b border-black/[.08] dark:border-white/[.145]">
-              <th className="py-2 pr-4 font-medium">Name</th>
-              <th className="py-2 pr-4 font-medium">Email</th>
-              <th className="py-2 pr-4 font-medium">Role</th>
-              <th className="py-2 pr-4 font-medium">Joined</th>
+            <tr className="border-b border-[color:var(--border)]">
+              <th className="py-2 pr-4 font-semibold">Name</th>
+              <th className="py-2 pr-4 font-semibold">Email</th>
+              <th className="py-2 pr-4 font-semibold">Role</th>
+              <th className="py-2 pr-4 font-semibold">Joined</th>
             </tr>
           </thead>
           <tbody>
             {users.map((user) => (
-              <tr key={user.id} className="border-b border-black/[.04] last:border-0 dark:border-white/[.08]">
-                <td className="py-2 pr-4">{user.name}</td>
-                <td className="py-2 pr-4">{user.email}</td>
-                <td className="py-2 pr-4 capitalize">{user.role}</td>
-                <td className="py-2 pr-4">{user.createdAt.toLocaleDateString()}</td>
+              <tr key={user.id} className="border-b border-[color:var(--border)] last:border-0">
+                <td className="py-2.5 pr-4">{user.name}</td>
+                <td className="py-2.5 pr-4">{user.email}</td>
+                <td className="py-2.5 pr-4 capitalize">{user.role}</td>
+                <td className="py-2.5 pr-4">{user.createdAt.toLocaleDateString()}</td>
               </tr>
             ))}
           </tbody>

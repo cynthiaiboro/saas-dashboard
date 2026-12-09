@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { buttonSecondaryClassName } from "../ui-classes";
 import { resetDemoData } from "./actions";
 
 export function ResetDemoDataButton(): React.JSX.Element {
@@ -28,11 +29,11 @@ export function ResetDemoDataButton(): React.JSX.Element {
         type="button"
         onClick={handleClick}
         disabled={isPending}
-        className="self-start rounded-full border border-black/[.08] px-5 py-2 text-sm transition-colors hover:bg-black/[.04] disabled:opacity-50 dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
+        className={`${buttonSecondaryClassName} self-start`}
       >
         {isPending ? "Resetting..." : "Reset demo data"}
       </button>
-      {message && <p className="text-sm text-zinc-600 dark:text-zinc-400">{message}</p>}
+      {message && <p className="text-sm text-[color:var(--muted-foreground)]">{message}</p>}
     </div>
   );
 }

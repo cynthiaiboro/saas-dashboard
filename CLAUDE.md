@@ -4,6 +4,37 @@ Fintech-themed SaaS payments-ops dashboard (admin/viewer roles, transactions
 table, charts, settings) — a portfolio project. This file tracks the actual
 stack and rules for the codebase as it grows; keep it in sync as things land.
 
+## Design system
+
+Editorial/Swiss-minimal SaaS look (Eleken-inspired brief), implemented in
+plain Tailwind -- no component library.
+
+- **Font**: Manrope (`next/font/google`, `--font-manrope`), replacing the
+  create-next-app default Geist. One family for everything, no mono font
+  in use (`<code>` falls back to the browser default monospace).
+- **Tokens** (`src/app/globals.css`): `--background` (off-white page
+  backdrop) vs `--surface` (brighter card backdrop) so cards read as
+  floating panels, not a flat page. `--accent` is the brand/CTA color —
+  reuses the dataviz skill's categorical "violet" slot rather than
+  inventing a new hex, so it's validated and distinct from the status
+  palette (no collision with critical=red, good=green, etc.).
+  `--radius-card: 22px` is the one knob for every card's corner radius.
+- **Shared classes** (`src/app/ui-classes.ts`): `cardClassName`,
+  `buttonPrimaryClassName`, `buttonSecondaryClassName`, `inputClassName`,
+  `pageHeadingClassName`. Every card/button/input across the app pulls
+  from these instead of each component inventing its own spacing/radius/
+  color -- change the look in one place, not N places.
+- Primary actions are pill-shaped (`rounded-full`) and use `--accent`;
+  secondary actions (logout, reset demo data, pagination) are bordered
+  pills with no fill. Status color-coding (table dots, chart colors)
+  is untouched by this pass -- it's the dataviz skill's validated
+  palette, separate concern from brand chrome.
+- The login page is the one asymmetric two-column layout (brief calls
+  for "colourful product-focused visuals"): left is the sign-in form,
+  right is a solid `--accent` panel with an inline-SVG sparkline and the
+  same status-color dots used in the real KPI chart -- echoes the
+  product's actual chart, not a generic stock illustration.
+
 ## Stack — installed now
 
 - Next.js 16 (App Router), React 19, TypeScript (strict)

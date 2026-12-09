@@ -3,16 +3,19 @@ import { auth } from "@/lib/auth";
 import { LogoutButton } from "./logout-button";
 
 const navLinkClassName =
-  "rounded px-2 py-1 text-zinc-600 transition-colors hover:bg-black/[.04] hover:text-foreground dark:text-zinc-400 dark:hover:bg-white/[.08]";
+  "rounded-full px-4 py-2 text-[color:var(--muted-foreground)] transition-colors hover:bg-[color:var(--background)] hover:text-foreground";
 
 export async function Header(): Promise<React.JSX.Element | null> {
   const session = await auth();
   if (!session?.user) return null;
 
   return (
-    <header className="flex items-center justify-between border-b border-black/[.08] px-6 py-4 dark:border-white/[.145]">
-      <nav className="flex items-center gap-2 text-sm">
-        <Link href="/" className="mr-4 px-2 font-semibold hover:opacity-70">
+    <header className="flex items-center justify-between border-b border-[color:var(--border)] bg-[color:var(--surface)] px-6 py-5 sm:px-10">
+      <nav className="flex items-center gap-1 text-sm">
+        <Link
+          href="/"
+          className="mr-6 text-lg font-extrabold tracking-tight hover:opacity-70"
+        >
           saas-dashboard
         </Link>
         <Link href="/" className={navLinkClassName}>
@@ -23,7 +26,7 @@ export async function Header(): Promise<React.JSX.Element | null> {
         </Link>
       </nav>
       <div className="flex items-center gap-4 text-sm">
-        <span className="text-zinc-600 dark:text-zinc-400">
+        <span className="text-[color:var(--muted-foreground)]">
           {session.user.email} ({session.user.role})
         </span>
         <LogoutButton />

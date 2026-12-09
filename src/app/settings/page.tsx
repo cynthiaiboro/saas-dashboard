@@ -22,7 +22,7 @@ export default async function SettingsPage(): Promise<React.JSX.Element> {
         {user && (
           <section className={cardClassName}>
             <h2 className="mb-4 text-sm font-medium">Profile</h2>
-            <ProfileForm defaultValues={user} />
+            <ProfileForm defaultValues={{ name: user.name }} email={user.email} />
           </section>
         )}
 

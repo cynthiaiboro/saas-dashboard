@@ -6,7 +6,6 @@ import { db } from "@/lib/db";
 import { ensureAdmin } from "@/lib/ensure-admin";
 import { clearTransactionData, seedTransactionData, type SeedTransactionDataResult } from "@/lib/demo-data";
 import { profileSchema, type ProfileInput } from "@/lib/profile-schema";
-import { Prisma } from "@/generated/prisma/client";
 
 export async function resetDemoData(): Promise<SeedTransactionDataResult> {
   const session = await auth();
@@ -33,14 +32,7 @@ export async function updateProfile(input: ProfileInput): Promise<UpdateProfileR
     return { ok: false, error: parsed.error.issues[0]?.message ?? "Invalid input." };
   }
 
-  try {
-    await db.user.update({ where: { id: userId }, data: parsed.data });
-  } catch (error) {
-    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
-      return { ok: false, error: "That email is already in use." };
-    }
-    throw error;
-  }
+  await db.user.update({ where: { id: userId }, data: parsed.data });
 
   revalidatePath("/settings");
   return { ok: true };

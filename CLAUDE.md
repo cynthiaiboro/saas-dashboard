@@ -59,13 +59,16 @@ stack and rules for the codebase as it grows; keep it in sync as things land.
 - `react-hook-form` + `@hookform/resolvers` + Zod for the profile form
   (`src/app/settings/profile-form.tsx`). The schema
   (`src/lib/profile-schema.ts`) is reused by both the client resolver and
-  the `updateProfile` server action, which re-validates server-side and
-  maps a Prisma `P2002` unique-email conflict to a user-facing error.
+  the `updateProfile` server action, which re-validates server-side.
   Session carries `user.id` now (added to the JWT/session callbacks)
   specifically so this action knows which row to update. Known limitation:
-  the header reads the JWT session's cached name/email, so a profile
-  update won't show there until next login -- the DB and `/settings/users`
-  are always current, only the header lags.
+  the header reads the JWT session's cached name, so a name change won't
+  show there until next login -- the DB and `/settings/users` are always
+  current, only the header lags.
+- Email is **not editable** in the profile form -- it's the login
+  identifier, so changing it has no self-service path. `profileSchema`
+  only has `name`; the form shows email as a disabled input (sourced
+  from a separate `email` prop, not form state) purely for display.
 - Login rate limiting (`src/lib/rate-limit.ts`), wired into
   `verifyCredentials`: 5 attempts per email per 5 minutes, in-memory and
   keyed by email. It's module-level state, so it resets on process

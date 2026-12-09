@@ -8,8 +8,10 @@ import { updateProfile } from "./actions";
 
 export function ProfileForm({
   defaultValues,
+  email,
 }: {
   defaultValues: ProfileInput;
+  email: string;
 }): React.JSX.Element {
   const [serverMessage, setServerMessage] = useState<string | null>(null);
   const {
@@ -40,11 +42,10 @@ export function ProfileForm({
       <label className="flex flex-col gap-1 text-sm">
         Email
         <input
-          {...register("email")}
-          type="email"
-          className="rounded border border-black/[.08] px-3 py-2 dark:border-white/[.145] dark:bg-black"
+          value={email}
+          disabled
+          className="rounded border border-black/[.08] bg-black/[.03] px-3 py-2 text-zinc-500 dark:border-white/[.145] dark:bg-white/[.03] dark:text-zinc-500"
         />
-        {errors.email && <span className="text-sm text-red-600">{errors.email.message}</span>}
       </label>
       <button
         type="submit"

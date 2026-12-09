@@ -4,7 +4,7 @@ export default function Loading(): React.JSX.Element {
       <div
         role="status"
         aria-label="Loading"
-        className="h-6 w-6 animate-spin rounded-full border-2 border-black/[.1] border-t-foreground dark:border-white/[.1]"
+        className="h-6 w-6 animate-spin rounded-full border-2 border-[color:var(--border-strong)] border-t-[color:var(--accent)]"
       />
     </div>
   );

@@ -1,5 +1,6 @@
 import { auth } from "@/lib/auth";
 import { PageContainer } from "./page-container";
+import { pageHeadingClassName } from "./ui-classes";
 import { KpisSection } from "./kpis-section";
 import { TransactionsTable } from "./transactions-table";
 
@@ -8,7 +9,7 @@ export default async function Home(): Promise<React.JSX.Element> {
 
   return (
     <PageContainer>
-      <h1 className="mb-4 text-xl font-semibold">Transactions</h1>
+      <h1 className={`mb-8 ${pageHeadingClassName}`}>Transactions</h1>
       <KpisSection />
       <TransactionsTable isAdmin={session?.user?.role === "admin"} />
     </PageContainer>

@@ -17,6 +17,7 @@ import {
 } from "@/lib/transactions-query";
 import type { TransactionRow, TransactionsPage } from "@/lib/transactions-repo";
 import { STATUS_COLORS } from "@/lib/status-colors";
+import { cardClassName, inputClassName } from "./ui-classes";
 import { refundTransaction } from "./refund-transaction-action";
 
 const columnHelper = createColumnHelper<TransactionRow>();
@@ -89,8 +90,10 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
       header: "Customer",
       cell: (info) => (
         <div>
-          <div>{info.getValue()}</div>
-          <div className="text-xs text-zinc-500">{info.row.original.customerEmail}</div>
+          <div className="font-medium">{info.getValue()}</div>
+          <div className="text-xs text-[color:var(--muted-foreground)]">
+            {info.row.original.customerEmail}
+          </div>
         </div>
       ),
     }),
@@ -128,7 +131,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
                   aria-label={`Refund transaction for ${row.customerName}`}
                   disabled={refundMutation.isPending}
                   onClick={() => refundMutation.mutate(row.id)}
-                  className="rounded border border-black/[.08] px-3 py-1 text-xs hover:bg-black/[.04] disabled:opacity-50 dark:border-white/[.145] dark:hover:bg-[#1a1a1a]"
+                  className="rounded-full border border-[color:var(--border-strong)] px-3 py-1 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
                 >
                   Refund
                 </button>
@@ -151,7 +154,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
   const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={`${cardClassName} flex flex-col gap-5`}>
       <div className="flex flex-wrap items-center gap-3">
         <input
           type="search"
@@ -159,7 +162,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
           placeholder="Search customer..."
           value={searchInput}
           onChange={(e) => setSearchInput(e.target.value)}
-          className="rounded border border-black/[.08] px-3 py-1.5 text-sm dark:border-white/[.145] dark:bg-black"
+          className={`${inputClassName} !py-2`}
         />
         <select
           aria-label="Filter by status"
@@ -167,7 +170,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
           onChange={(e) =>
             updateQuery({ status: (e.target.value || undefined) as TransactionsQuery["status"] })
           }
-          className="rounded border border-black/[.08] px-3 py-1.5 text-sm dark:border-white/[.145] dark:bg-black"
+          className={`${inputClassName} !py-2`}
         >
           <option value="">All statuses</option>
           {TRANSACTION_STATUSES.map((status) => (
@@ -176,7 +179,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
             </option>
           ))}
         </select>
-        <label className="flex items-center gap-1 text-sm">
+        <label className="flex items-center gap-2 text-sm text-[color:var(--muted-foreground)]">
           From
           <input
             type="date"
@@ -184,10 +187,10 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
             onChange={(e) =>
               updateQuery({ from: e.target.value ? new Date(e.target.value) : undefined })
             }
-            className="rounded border border-black/[.08] px-2 py-1 text-sm dark:border-white/[.145] dark:bg-black"
+            className={`${inputClassName} !py-2`}
           />
         </label>
-        <label className="flex items-center gap-1 text-sm">
+        <label className="flex items-center gap-2 text-sm text-[color:var(--muted-foreground)]">
           To
           <input
             type="date"
@@ -195,97 +198,99 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
             onChange={(e) =>
               updateQuery({ to: e.target.value ? new Date(e.target.value) : undefined })
             }
-            className="rounded border border-black/[.08] px-2 py-1 text-sm dark:border-white/[.145] dark:bg-black"
+            className={`${inputClassName} !py-2`}
           />
         </label>
       </div>
 
-      {isError && <p className="text-sm text-red-600">Failed to load transactions.</p>}
+      {isError && <p className="text-sm text-[color:var(--status-critical)]">Failed to load transactions.</p>}
 
-      <table className={`w-full text-sm ${isFetching && !isLoading ? "opacity-60" : ""}`}>
-        <thead>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <tr key={headerGroup.id} className="border-b border-black/[.08] text-left dark:border-white/[.145]">
-              {headerGroup.headers.map((header) => {
-                const sortable = ["createdAt", "amount", "status"].includes(header.column.id);
-                return (
-                  <th key={header.id} className="py-2 pr-4 font-medium">
-                    {sortable ? (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          updateQuery({
-                            sortBy: header.column.id as TransactionsQuery["sortBy"],
-                            sortDir:
-                              query.sortBy === header.column.id && query.sortDir === "asc"
-                                ? "desc"
-                                : "asc",
-                          })
-                        }
-                        className="flex items-center gap-1"
-                      >
-                        {flexRender(header.column.columnDef.header, header.getContext())}
-                        {query.sortBy === header.column.id && (query.sortDir === "asc" ? "▲" : "▼")}
-                      </button>
-                    ) : (
-                      flexRender(header.column.columnDef.header, header.getContext())
-                    )}
-                  </th>
-                );
-              })}
-            </tr>
-          ))}
-        </thead>
-        <tbody>
-          {isLoading ? (
-            Array.from({ length: 8 }, (_, i) => (
-              <tr key={i} className="border-b border-black/[.04] dark:border-white/[.08]">
-                {columns.map((_, colIndex) => (
-                  <td key={colIndex} className="py-2 pr-4">
-                    <div className="h-4 w-full max-w-32 animate-pulse rounded bg-black/[.08] dark:bg-white/[.1]" />
-                  </td>
-                ))}
+      <div className="overflow-x-auto">
+        <table className={`w-full text-sm ${isFetching && !isLoading ? "opacity-60" : ""}`}>
+          <thead>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <tr key={headerGroup.id} className="border-b border-[color:var(--border)] text-left">
+                {headerGroup.headers.map((header) => {
+                  const sortable = ["createdAt", "amount", "status"].includes(header.column.id);
+                  return (
+                    <th key={header.id} className="py-3 pr-4 font-semibold">
+                      {sortable ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            updateQuery({
+                              sortBy: header.column.id as TransactionsQuery["sortBy"],
+                              sortDir:
+                                query.sortBy === header.column.id && query.sortDir === "asc"
+                                  ? "desc"
+                                  : "asc",
+                            })
+                          }
+                          className="flex items-center gap-1"
+                        >
+                          {flexRender(header.column.columnDef.header, header.getContext())}
+                          {query.sortBy === header.column.id && (query.sortDir === "asc" ? "▲" : "▼")}
+                        </button>
+                      ) : (
+                        flexRender(header.column.columnDef.header, header.getContext())
+                      )}
+                    </th>
+                  );
+                })}
               </tr>
-            ))
-          ) : table.getRowModel().rows.length === 0 ? (
-            <tr>
-              <td colSpan={columns.length} className="py-6 text-center text-zinc-500">
-                No transactions match these filters.
-              </td>
-            </tr>
-          ) : (
-            table.getRowModel().rows.map((row) => (
-              <tr key={row.id} className="border-b border-black/[.04] dark:border-white/[.08]">
-                {row.getVisibleCells().map((cell) => (
-                  <td key={cell.id} className="py-2 pr-4">
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                  </td>
-                ))}
+            ))}
+          </thead>
+          <tbody>
+            {isLoading ? (
+              Array.from({ length: 8 }, (_, i) => (
+                <tr key={i} className="border-b border-[color:var(--border)]">
+                  {columns.map((_, colIndex) => (
+                    <td key={colIndex} className="py-3 pr-4">
+                      <div className="h-4 w-full max-w-32 animate-pulse rounded-lg bg-[color:var(--background)]" />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            ) : table.getRowModel().rows.length === 0 ? (
+              <tr>
+                <td colSpan={columns.length} className="py-6 text-center text-[color:var(--muted-foreground)]">
+                  No transactions match these filters.
+                </td>
               </tr>
-            ))
-          )}
-        </tbody>
-      </table>
+            ) : (
+              table.getRowModel().rows.map((row) => (
+                <tr key={row.id} className="border-b border-[color:var(--border)] last:border-0">
+                  {row.getVisibleCells().map((cell) => (
+                    <td key={cell.id} className="py-3 pr-4">
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </td>
+                  ))}
+                </tr>
+              ))
+            )}
+          </tbody>
+        </table>
+      </div>
 
       <div className="flex items-center justify-between text-sm">
-        <span className="text-zinc-500">{total} total</span>
+        <span className="text-[color:var(--muted-foreground)]">{total} total</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             disabled={query.page <= 1}
             onClick={() => updateQuery({ page: query.page - 1 }, { resetPage: false })}
-            className="rounded border border-black/[.08] px-3 py-1 disabled:opacity-50 dark:border-white/[.145]"
+            className="rounded-full border border-[color:var(--border-strong)] px-4 py-1.5 font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
           >
             Previous
           </button>
-          <span>
+          <span className="text-[color:var(--muted-foreground)]">
             Page {query.page} of {pageCount}
           </span>
           <button
             type="button"
             disabled={query.page >= pageCount}
             onClick={() => updateQuery({ page: query.page + 1 }, { resetPage: false })}
-            className="rounded border border-black/[.08] px-3 py-1 disabled:opacity-50 dark:border-white/[.145]"
+            className="rounded-full border border-[color:var(--border-strong)] px-4 py-1.5 font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
           >
             Next
           </button>

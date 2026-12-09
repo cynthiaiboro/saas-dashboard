@@ -17,6 +17,7 @@ import {
 } from "recharts";
 import { parseTransactionsQuery, toSearchParams } from "@/lib/transactions-query";
 import { STATUS_COLORS } from "@/lib/status-colors";
+import { cardClassName } from "./ui-classes";
 import type { KpisResult } from "@/lib/kpis";
 
 async function fetchKpis(from?: Date, to?: Date): Promise<KpisResult> {
@@ -48,12 +49,12 @@ function StatTile({
   isLoading: boolean;
 }): React.JSX.Element {
   return (
-    <div className="rounded border border-black/[.08] p-4 dark:border-white/[.145]">
-      <p className="text-sm text-[color:var(--chart-text-secondary)]">{label}</p>
+    <div className={cardClassName}>
+      <p className="text-sm font-medium text-[color:var(--muted-foreground)]">{label}</p>
       {isLoading ? (
-        <div className="mt-2 h-7 w-24 animate-pulse rounded bg-black/[.08] dark:bg-white/[.1]" />
+        <div className="mt-3 h-9 w-28 animate-pulse rounded-lg bg-[color:var(--background)]" />
       ) : (
-        <p className="mt-1 text-2xl font-semibold">{value}</p>
+        <p className="mt-1 text-3xl font-extrabold tracking-tight">{value}</p>
       )}
     </div>
   );
@@ -90,10 +91,10 @@ export function KpisSection(): React.JSX.Element {
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-        <div className="rounded border border-black/[.08] p-4 dark:border-white/[.145]">
-          <h2 className="mb-2 text-sm font-medium">Volume over time</h2>
+        <div className={cardClassName}>
+          <h2 className="mb-4 text-sm font-semibold">Volume over time</h2>
           {!isLoading && data?.totalCount === 0 ? (
-            <p className="flex h-[220px] items-center justify-center text-sm text-zinc-500">
+            <p className="flex h-[220px] items-center justify-center text-sm text-[color:var(--muted-foreground)]">
               No transactions in this range.
             </p>
           ) : (
@@ -130,10 +131,10 @@ export function KpisSection(): React.JSX.Element {
           )}
         </div>
 
-        <div className="rounded border border-black/[.08] p-4 dark:border-white/[.145]">
-          <h2 className="mb-2 text-sm font-medium">Status breakdown</h2>
+        <div className={cardClassName}>
+          <h2 className="mb-4 text-sm font-semibold">Status breakdown</h2>
           {!isLoading && data?.totalCount === 0 ? (
-            <p className="flex h-[220px] items-center justify-center text-sm text-zinc-500">
+            <p className="flex h-[220px] items-center justify-center text-sm text-[color:var(--muted-foreground)]">
               No transactions in this range.
             </p>
           ) : (

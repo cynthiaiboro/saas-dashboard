@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { signIn } from "next-auth/react";
+import { buttonPrimaryClassName, inputClassName } from "../ui-classes";
 
 export function LoginForm(): React.JSX.Element {
   const router = useRouter();
@@ -34,33 +35,29 @@ export function LoginForm(): React.JSX.Element {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col gap-4">
-      <label className="flex flex-col gap-1 text-sm">
+    <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col gap-5">
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
         Email
         <input
           type="email"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="rounded border border-black/[.08] px-3 py-2 dark:border-white/[.145] dark:bg-black"
+          className={inputClassName}
         />
       </label>
-      <label className="flex flex-col gap-1 text-sm">
+      <label className="flex flex-col gap-1.5 text-sm font-medium">
         Password
         <input
           type="password"
           required
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="rounded border border-black/[.08] px-3 py-2 dark:border-white/[.145] dark:bg-black"
+          className={inputClassName}
         />
       </label>
-      {error && <p className="text-sm text-red-600">{error}</p>}
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="rounded-full bg-foreground px-5 py-2 text-background transition-colors hover:bg-[#383838] disabled:opacity-50 dark:hover:bg-[#ccc]"
-      >
+      {error && <p className="text-sm text-[color:var(--status-critical)]">{error}</p>}
+      <button type="submit" disabled={isSubmitting} className={`${buttonPrimaryClassName} mt-2`}>
         {isSubmitting ? "Signing in..." : "Sign in"}
       </button>
     </form>

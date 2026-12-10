@@ -16,9 +16,11 @@ import {
   type TransactionsQuery,
 } from "@/lib/transactions-query";
 import type { TransactionRow, TransactionsPage } from "@/lib/transactions-repo";
-import { STATUS_COLORS } from "@/lib/status-colors";
+import { STATUS_COLORS, STATUS_LABELS } from "@/lib/status-colors";
 import { cardClassName, inputClassName } from "./ui-classes";
 import { refundTransaction } from "./refund-transaction-action";
+import { Dialog } from "@/components/ui/dialog";
+import { Select } from "@/components/ui/select";
 
 const columnHelper = createColumnHelper<TransactionRow>();
 
@@ -43,6 +45,7 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
   const queryClient = useQueryClient();
 
   const [searchInput, setSearchInput] = useState(query.q ?? "");
+  const [selectedTransaction, setSelectedTransaction] = useState<TransactionRow | null>(null);
 
   useEffect(() => {
     setSearchInput(query.q ?? "");
@@ -106,13 +109,13 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
       cell: (info) => {
         const status = info.getValue();
         return (
-          <span className="inline-flex items-center gap-1.5 capitalize">
+          <span className="inline-flex items-center gap-1.5">
             <span
               className="h-2 w-2 rounded-full"
               style={{ background: STATUS_COLORS[status] }}
               aria-hidden="true"
             />
-            {status}
+            {STATUS_LABELS[status]}
           </span>
         );
       },
@@ -130,7 +133,10 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
                   type="button"
                   aria-label={`Refund transaction for ${row.customerName}`}
                   disabled={refundMutation.isPending}
-                  onClick={() => refundMutation.mutate(row.id)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    refundMutation.mutate(row.id);
+                  }}
                   className="rounded-full border border-[color:var(--border-strong)] px-3 py-1 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
                 >
                   Refund
@@ -152,6 +158,8 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
 
   const total = data?.total ?? 0;
   const pageCount = Math.max(1, Math.ceil(total / query.pageSize));
+  const rangeStart = total === 0 ? 0 : (query.page - 1) * query.pageSize + 1;
+  const rangeEnd = Math.min(query.page * query.pageSize, total);
 
   return (
     <div className={`${cardClassName} flex flex-col gap-5`}>
@@ -164,21 +172,21 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
           onChange={(e) => setSearchInput(e.target.value)}
           className={`${inputClassName} !py-2`}
         />
-        <select
+        <Select
           aria-label="Filter by status"
           value={query.status ?? ""}
-          onChange={(e) =>
-            updateQuery({ status: (e.target.value || undefined) as TransactionsQuery["status"] })
+          onChange={(value) =>
+            updateQuery({ status: (value || undefined) as TransactionsQuery["status"] })
           }
-          className={`${inputClassName} !py-2`}
+          className="w-44"
         >
           <option value="">All statuses</option>
           {TRANSACTION_STATUSES.map((status) => (
             <option key={status} value={status}>
-              {status}
+              {STATUS_LABELS[status]}
             </option>
           ))}
-        </select>
+        </Select>
         <label className="flex items-center gap-2 text-sm text-[color:var(--muted-foreground)]">
           From
           <input
@@ -259,7 +267,11 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
               </tr>
             ) : (
               table.getRowModel().rows.map((row) => (
-                <tr key={row.id} className="border-b border-[color:var(--border)] last:border-0">
+                <tr
+                  key={row.id}
+                  onClick={() => setSelectedTransaction(row.original)}
+                  className="cursor-pointer border-b border-[color:var(--border)] transition-colors last:border-0 hover:bg-[color:var(--background)]"
+                >
                   {row.getVisibleCells().map((cell) => (
                     <td key={cell.id} className="py-3 pr-4">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
@@ -273,7 +285,9 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
       </div>
 
       <div className="flex items-center justify-between text-sm">
-        <span className="text-[color:var(--muted-foreground)]">{total} total</span>
+        <span className="text-[color:var(--muted-foreground)]">
+          Showing {rangeStart}–{rangeEnd} of {total}
+        </span>
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -296,6 +310,69 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
           </button>
         </div>
       </div>
+
+      <Dialog
+        open={selectedTransaction !== null}
+        onClose={() => setSelectedTransaction(null)}
+        title="Transaction details"
+      >
+        {selectedTransaction && (
+          <div className="flex flex-col gap-4 text-sm">
+            <DetailRow label="Date">
+              {new Date(selectedTransaction.createdAt).toLocaleString()}
+            </DetailRow>
+            <DetailRow label="Customer">
+              <div>
+                <div className="font-medium">{selectedTransaction.customerName}</div>
+                <div className="text-xs text-[color:var(--muted-foreground)]">
+                  {selectedTransaction.customerEmail}
+                </div>
+              </div>
+            </DetailRow>
+            <DetailRow label="Amount">
+              {formatAmount(selectedTransaction.amount, selectedTransaction.currency)}
+            </DetailRow>
+            <DetailRow label="Status">
+              <span className="inline-flex items-center gap-1.5">
+                <span
+                  className="h-2 w-2 rounded-full"
+                  style={{ background: STATUS_COLORS[selectedTransaction.status] }}
+                  aria-hidden="true"
+                />
+                {STATUS_LABELS[selectedTransaction.status]}
+              </span>
+            </DetailRow>
+            {isAdmin && selectedTransaction.status === "succeeded" && (
+              <button
+                type="button"
+                disabled={refundMutation.isPending}
+                onClick={() => {
+                  refundMutation.mutate(selectedTransaction.id);
+                  setSelectedTransaction(null);
+                }}
+                className="mt-2 self-start rounded-full border border-[color:var(--border-strong)] px-4 py-1.5 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
+              >
+                Refund
+              </button>
+            )}
+          </div>
+        )}
+      </Dialog>
+    </div>
+  );
+}
+
+function DetailRow({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  return (
+    <div className="flex items-start justify-between gap-4 border-b border-[color:var(--border)] pb-3 last:border-0 last:pb-0">
+      <span className="text-[color:var(--muted-foreground)]">{label}</span>
+      <div className="text-right">{children}</div>
     </div>
   );
 }

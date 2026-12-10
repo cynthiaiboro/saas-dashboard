@@ -21,6 +21,37 @@ import { cardClassName, inputClassName } from "./ui-classes";
 import { refundTransaction } from "./refund-transaction-action";
 import { Dialog } from "@/components/ui/dialog";
 import { Select } from "@/components/ui/select";
+import { buildReceiptHtml, receiptFileName } from "@/lib/receipt";
+
+function EyeIcon(): React.JSX.Element {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 20 20"
+      fill="none"
+      className="h-4 w-4"
+    >
+      <path
+        d="M1.5 10S4.5 4.5 10 4.5 18.5 10 18.5 10 15.5 15.5 10 15.5 1.5 10 1.5 10Z"
+        stroke="currentColor"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx="10" cy="10" r="2.5" stroke="currentColor" strokeWidth="1.4" />
+    </svg>
+  );
+}
+
+function downloadReceipt(tx: TransactionRow): void {
+  const blob = new Blob([buildReceiptHtml(tx)], { type: "text/html" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = receiptFileName(tx);
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
 
 const columnHelper = createColumnHelper<TransactionRow>();
 
@@ -120,32 +151,42 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
         );
       },
     }),
-    ...(isAdmin
-      ? [
-          columnHelper.display({
-            id: "actions",
-            header: "",
-            cell: (info) => {
-              const row = info.row.original;
-              if (row.status !== "succeeded") return null;
-              return (
-                <button
-                  type="button"
-                  aria-label={`Refund transaction for ${row.customerName}`}
-                  disabled={refundMutation.isPending}
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    refundMutation.mutate(row.id);
-                  }}
-                  className="rounded-full border border-[color:var(--border-strong)] px-3 py-1 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
-                >
-                  Refund
-                </button>
-              );
-            },
-          }),
-        ]
-      : []),
+    columnHelper.display({
+      id: "actions",
+      header: "",
+      cell: (info) => {
+        const row = info.row.original;
+        return (
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              aria-label={`View details for ${row.customerName}`}
+              onClick={(e) => {
+                e.stopPropagation();
+                setSelectedTransaction(row);
+              }}
+              className="rounded-full border border-[color:var(--border-strong)] p-1.5 text-[color:var(--muted-foreground)] transition-colors hover:bg-[color:var(--background)] hover:text-foreground"
+            >
+              <EyeIcon />
+            </button>
+            {isAdmin && row.status === "succeeded" && (
+              <button
+                type="button"
+                aria-label={`Refund transaction for ${row.customerName}`}
+                disabled={refundMutation.isPending}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  refundMutation.mutate(row.id);
+                }}
+                className="rounded-full border border-[color:var(--border-strong)] px-3 py-1 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
+              >
+                Refund
+              </button>
+            )}
+          </div>
+        );
+      },
+    }),
   ];
 
   const table = useReactTable({
@@ -342,19 +383,28 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
                 {STATUS_LABELS[selectedTransaction.status]}
               </span>
             </DetailRow>
-            {isAdmin && selectedTransaction.status === "succeeded" && (
+            <div className="mt-2 flex items-center gap-2">
               <button
                 type="button"
-                disabled={refundMutation.isPending}
-                onClick={() => {
-                  refundMutation.mutate(selectedTransaction.id);
-                  setSelectedTransaction(null);
-                }}
-                className="mt-2 self-start rounded-full border border-[color:var(--border-strong)] px-4 py-1.5 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
+                onClick={() => downloadReceipt(selectedTransaction)}
+                className="rounded-full bg-[color:var(--accent)] px-4 py-1.5 text-xs font-semibold text-[color:var(--accent-foreground)] transition-colors hover:opacity-90"
               >
-                Refund
+                Download receipt
               </button>
-            )}
+              {isAdmin && selectedTransaction.status === "succeeded" && (
+                <button
+                  type="button"
+                  disabled={refundMutation.isPending}
+                  onClick={() => {
+                    refundMutation.mutate(selectedTransaction.id);
+                    setSelectedTransaction(null);
+                  }}
+                  className="rounded-full border border-[color:var(--border-strong)] px-4 py-1.5 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
+                >
+                  Refund
+                </button>
+              )}
+            </div>
           </div>
         )}
       </Dialog>

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { Badge } from "@/components/ui/badge";
 import { LogoutButton } from "./logout-button";
 
 const navLinkClassName =
@@ -25,10 +26,11 @@ export async function Header(): Promise<React.JSX.Element | null> {
           Settings
         </Link>
       </nav>
-      <div className="flex items-center gap-4 text-sm">
-        <span className="text-[color:var(--muted-foreground)]">
-          {session.user.email} ({session.user.role})
-        </span>
+      <div className="flex items-center gap-3 text-sm">
+        <span className="text-[color:var(--muted-foreground)]">{session.user.email}</span>
+        <Badge variant={session.user.role === "admin" ? "accent" : "neutral"}>
+          {session.user.role === "admin" ? "Admin" : "Viewer"}
+        </Badge>
         <LogoutButton />
       </div>
     </header>

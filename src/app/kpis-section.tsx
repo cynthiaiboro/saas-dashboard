@@ -16,7 +16,8 @@ import {
   YAxis,
 } from "recharts";
 import { parseTransactionsQuery, toSearchParams } from "@/lib/transactions-query";
-import { STATUS_COLORS } from "@/lib/status-colors";
+import { STATUS_COLORS, STATUS_LABELS } from "@/lib/status-colors";
+import type { TransactionStatus } from "@/generated/prisma/enums";
 import { cardClassName } from "./ui-classes";
 import type { KpisResult } from "@/lib/kpis";
 
@@ -74,7 +75,7 @@ export function KpisSection(): React.JSX.Element {
     <div className="mb-8 flex flex-col gap-6">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <StatTile
-          label="Volume (succeeded)"
+          label="Volume (completed)"
           value={data ? formatCurrency(data.volume) : "—"}
           isLoading={isLoading}
         />
@@ -122,9 +123,9 @@ export function KpisSection(): React.JSX.Element {
                 type="monotone"
                 dataKey="amount"
                 stroke="var(--chart-series-1)"
-                strokeWidth={2}
+                strokeWidth={1.5}
                 fill="var(--chart-series-1)"
-                fillOpacity={0.1}
+                fillOpacity={0.06}
               />
             </AreaChart>
           </ResponsiveContainer>
@@ -143,12 +144,16 @@ export function KpisSection(): React.JSX.Element {
               <CartesianGrid vertical={false} stroke="var(--chart-grid)" />
               <XAxis
                 dataKey="status"
+                tickFormatter={(value: TransactionStatus) => STATUS_LABELS[value]}
                 tick={{ fill: "var(--chart-muted)", fontSize: 12 }}
                 axisLine={{ stroke: "var(--chart-grid)" }}
                 tickLine={false}
               />
               <YAxis hide />
-              <Tooltip contentStyle={{ fontSize: 12 }} />
+              <Tooltip
+                labelFormatter={(value) => STATUS_LABELS[value as TransactionStatus]}
+                contentStyle={{ fontSize: 12 }}
+              />
               <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={48}>
                 <LabelList
                   dataKey="count"
@@ -156,7 +161,13 @@ export function KpisSection(): React.JSX.Element {
                   style={{ fill: "var(--chart-text-secondary)", fontSize: 12 }}
                 />
                 {(data?.statusBreakdown ?? []).map((entry) => (
-                  <Cell key={entry.status} fill={STATUS_COLORS[entry.status]} />
+                  <Cell
+                    key={entry.status}
+                    fill={STATUS_COLORS[entry.status]}
+                    fillOpacity={0.78}
+                    stroke={STATUS_COLORS[entry.status]}
+                    strokeWidth={1}
+                  />
                 ))}
               </Bar>
             </BarChart>

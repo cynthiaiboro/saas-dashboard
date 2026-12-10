@@ -50,7 +50,7 @@ export default function LoginPage(): React.JSX.Element {
           <div className="mt-5 flex items-center gap-4 text-xs text-white/80">
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[color:var(--status-good)]" />
-              Succeeded
+              Completed
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2 w-2 rounded-full bg-[color:var(--status-warning)]" />

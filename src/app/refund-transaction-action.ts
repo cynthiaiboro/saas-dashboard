@@ -9,8 +9,9 @@ export async function refundTransaction(transactionId: string): Promise<void> {
   ensureAdmin(session?.user?.role);
 
   const transaction = await db.transaction.findUniqueOrThrow({ where: { id: transactionId } });
+  // "succeeded" is the DB enum value; users see it labelled "Completed".
   if (transaction.status !== "succeeded") {
-    throw new Error("Only succeeded transactions can be refunded.");
+    throw new Error("Only completed transactions can be refunded.");
   }
 
   await db.$transaction([

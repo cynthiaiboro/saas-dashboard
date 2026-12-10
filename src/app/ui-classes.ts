@@ -14,4 +14,9 @@ export const buttonSecondaryClassName =
 export const inputClassName =
   "rounded-xl border border-[color:var(--border)] bg-[color:var(--surface)] px-4 py-2.5 text-sm transition-colors focus:outline-none focus:border-[color:var(--accent)]";
 
+// Native <select> with its UA arrow suppressed (appearance-none) so the
+// Select component can position its own chevron. Extra right padding leaves
+// room for that icon. Builds on inputClassName so it matches other fields.
+export const selectClassName = `${inputClassName} w-full cursor-pointer appearance-none pr-10`;
+
 export const pageHeadingClassName = "text-4xl font-extrabold tracking-tight";

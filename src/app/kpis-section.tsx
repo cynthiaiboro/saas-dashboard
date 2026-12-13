@@ -160,6 +160,7 @@ export function KpisSection(): React.JSX.Element {
               <Tooltip
                 labelFormatter={(value) => STATUS_LABELS[value as TransactionStatus]}
                 contentStyle={chartTooltipStyle}
+                cursor={{ fill: "var(--chart-grid)", opacity: 0.5 }}
               />
               <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={48}>
                 <LabelList

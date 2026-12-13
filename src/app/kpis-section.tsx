@@ -21,6 +21,13 @@ import type { TransactionStatus } from "@/generated/prisma/enums";
 import { cardClassName } from "./ui-classes";
 import type { KpisResult } from "@/lib/kpis";
 
+const chartTooltipStyle = {
+  fontSize: 12,
+  backgroundColor: "var(--surface)",
+  borderColor: "var(--border-strong)",
+  color: "var(--foreground)",
+};
+
 async function fetchKpis(from?: Date, to?: Date): Promise<KpisResult> {
   const params = toSearchParams({ from, to });
   const res = await fetch(`/api/kpis?${params.toString()}`);
@@ -117,7 +124,7 @@ export function KpisSection(): React.JSX.Element {
               />
               <Tooltip
                 formatter={(value) => formatCurrency(Number(value))}
-                contentStyle={{ fontSize: 12 }}
+                contentStyle={chartTooltipStyle}
               />
               <Area
                 type="monotone"
@@ -152,7 +159,7 @@ export function KpisSection(): React.JSX.Element {
               <YAxis hide />
               <Tooltip
                 labelFormatter={(value) => STATUS_LABELS[value as TransactionStatus]}
-                contentStyle={{ fontSize: 12 }}
+                contentStyle={chartTooltipStyle}
               />
               <Bar dataKey="count" radius={[4, 4, 0, 0]} maxBarSize={48}>
                 <LabelList

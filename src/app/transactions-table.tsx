@@ -169,20 +169,6 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
             >
               <EyeIcon />
             </button>
-            {isAdmin && row.status === "succeeded" && (
-              <button
-                type="button"
-                aria-label={`Refund transaction for ${row.customerName}`}
-                disabled={refundMutation.isPending}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  refundMutation.mutate(row.id);
-                }}
-                className="rounded-full border border-[color:var(--border-strong)] px-3 py-1 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
-              >
-                Refund
-              </button>
-            )}
           </div>
         );
       },
@@ -396,12 +382,13 @@ export function TransactionsTable({ isAdmin }: { isAdmin: boolean }): React.JSX.
                   type="button"
                   disabled={refundMutation.isPending}
                   onClick={() => {
-                    refundMutation.mutate(selectedTransaction.id);
-                    setSelectedTransaction(null);
+                    refundMutation.mutate(selectedTransaction.id, {
+                      onSuccess: () => setSelectedTransaction(null),
+                    });
                   }}
                   className="rounded-full border border-[color:var(--border-strong)] px-4 py-1.5 text-xs font-medium transition-colors hover:bg-[color:var(--background)] disabled:opacity-50"
                 >
-                  Refund
+                  {refundMutation.isPending ? "Refunding…" : "Refund"}
                 </button>
               )}
             </div>

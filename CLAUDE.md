@@ -34,6 +34,13 @@ plain Tailwind -- no component library.
   right is a solid `--accent` panel with an inline-SVG sparkline and the
   same status-color dots used in the real KPI chart -- echoes the
   product's actual chart, not a generic stock illustration.
+- `/` is a public marketing landing page (brand nav + "Log in" CTA, feature
+  cards, a toned-down reuse of the login page's sparkline motif inside a
+  normal `cardClassName` card rather than its own accent takeover). The
+  transactions dashboard itself moved to `/dashboard`. `src/lib/route-guard.ts`
+  treats `/` as always public; everything else still requires auth and
+  `/settings/users` still requires admin (redirecting non-admins to
+  `/dashboard` instead of `/`).
 
 ## Stack — installed now
 

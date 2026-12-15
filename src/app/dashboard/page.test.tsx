@@ -7,21 +7,21 @@ vi.mock("@/lib/auth", () => ({
   }),
 }));
 
-vi.mock("./transactions-table", () => ({
+vi.mock("../transactions-table", () => ({
   TransactionsTable: ({ isAdmin }: { isAdmin: boolean }) => (
     <div data-testid="transactions-table">isAdmin: {String(isAdmin)}</div>
   ),
 }));
 
-vi.mock("./kpis-section", () => ({
+vi.mock("../kpis-section", () => ({
   KpisSection: () => <div data-testid="kpis-section" />,
 }));
 
-import Home from "./page";
+import DashboardPage from "./page";
 
-describe("Home", () => {
+describe("DashboardPage", () => {
   it("renders the transactions table with the admin flag from the session", async () => {
-    const ui = await Home();
+    const ui = await DashboardPage();
     render(ui);
     expect(screen.getByText("Transactions")).toBeInTheDocument();
     expect(screen.getByTestId("transactions-table")).toHaveTextContent("isAdmin: true");

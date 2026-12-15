@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { LoginForm } from "./login-form";
 
 export default function LoginPage(): React.JSX.Element {
@@ -5,6 +6,9 @@ export default function LoginPage(): React.JSX.Element {
     <div className="grid flex-1 grid-cols-1 lg:grid-cols-2">
       <div className="flex flex-col items-center justify-center gap-10 px-6 py-16 sm:px-10">
         <div className="flex w-full max-w-sm flex-col gap-2">
+          <Link href="/" className="mb-4 text-lg font-extrabold tracking-tight hover:opacity-70">
+            saas-dashboard
+          </Link>
           <h1 className="text-4xl font-extrabold tracking-tight">Sign in</h1>
           <p className="text-sm text-[color:var(--muted-foreground)]">
             Payments ops dashboard — demo accounts below.

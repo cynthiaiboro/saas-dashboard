@@ -14,12 +14,12 @@ export async function Header(): Promise<React.JSX.Element | null> {
     <header className="flex items-center justify-between border-b border-[color:var(--border)] bg-[color:var(--surface)] px-6 py-5 sm:px-10">
       <nav className="flex items-center gap-1 text-sm">
         <Link
-          href="/"
+          href="/dashboard"
           className="mr-6 text-lg font-extrabold tracking-tight hover:opacity-70"
         >
           saas-dashboard
         </Link>
-        <Link href="/" className={navLinkClassName}>
+        <Link href="/dashboard" className={navLinkClassName}>
           Transactions
         </Link>
         <Link href="/settings" className={navLinkClassName}>

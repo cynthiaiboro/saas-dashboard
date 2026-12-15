@@ -30,7 +30,7 @@ export function LoginForm(): React.JSX.Element {
       return;
     }
 
-    router.push("/");
+    router.push("/dashboard");
     router.refresh();
   }
 

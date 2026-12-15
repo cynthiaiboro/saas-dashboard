@@ -4,8 +4,14 @@ import { resolveRedirect } from "./route-guard";
 describe("resolveRedirect", () => {
   it("sends unauthenticated requests to /login", () => {
     expect(
-      resolveRedirect({ isLoggedIn: false, role: undefined, pathname: "/" })
+      resolveRedirect({ isLoggedIn: false, role: undefined, pathname: "/dashboard" })
     ).toBe("/login");
+  });
+
+  it("allows unauthenticated requests through the public landing page", () => {
+    expect(
+      resolveRedirect({ isLoggedIn: false, role: undefined, pathname: "/" })
+    ).toBeNull();
   });
 
   it("blocks viewers from /settings/users", () => {
@@ -15,7 +21,7 @@ describe("resolveRedirect", () => {
         role: "viewer",
         pathname: "/settings/users",
       })
-    ).toBe("/");
+    ).toBe("/dashboard");
   });
 
   it("allows admins into /settings/users", () => {

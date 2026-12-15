@@ -8,12 +8,16 @@ export interface RouteGuardInput {
 
 /** Returns the path to redirect to, or null if the request is allowed through. */
 export function resolveRedirect({ isLoggedIn, role, pathname }: RouteGuardInput): string | null {
+  if (pathname === "/") {
+    return null;
+  }
+
   if (!isLoggedIn) {
     return "/login";
   }
 
   if (pathname.startsWith("/settings/users") && role !== "admin") {
-    return "/";
+    return "/dashboard";
   }
 
   return null;
